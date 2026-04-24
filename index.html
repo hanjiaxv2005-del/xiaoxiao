@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>领取你的游戏角色</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Cinzel:wght@400;600;700&family=Crimson+Text:ital,wght@0,400;0,600;1,400;1,600&family=Noto+Serif+SC:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #080510;
+  --surface: #0e0a1a;
+  --card: #130f20;
+  --border: rgba(160,120,255,0.15);
+  --border-bright: rgba(180,140,255,0.4);
+  --gold: #c9a84c;
+  --gold-dim: #7a6030;
+  --gold-bright: #f0d080;
+  --purple: #8860d0;
+  --purple-dim: #3a2060;
+  --purple-bright: #c090ff;
+  --crimson: #8b1a2a;
+  --crimson-bright: #d44060;
+  --text: #e8deff;
+  --text-dim: #9080b0;
+  --text-faint: #504070;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Noto Serif SC','Crimson Text',serif;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* STARS */
+.stars{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.star{position:absolute;border-radius:50%;background:#fff;animation:twinkle var(--d,3s) ease-in-out infinite var(--delay,0s)}
+@keyframes twinkle{0%,100%{opacity:var(--min-op,0.1);transform:scale(1)}50%{opacity:var(--max-op,0.8);transform:scale(1.2)}}
+
+/* MIST */
+.mist{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse at 30% 20%,rgba(100,40,200,0.12) 0%,transparent 55%),
+             radial-gradient(ellipse at 70% 80%,rgba(139,26,42,0.10) 0%,transparent 55%),
+             radial-gradient(ellipse at 50% 50%,rgba(20,10,40,0.6) 0%,transparent 100%)}
+
+.wrap{position:relative;z-index:1;width:100%;max-width:520px;margin:0 auto;min-height:100vh;padding:0 0 60px}
+
+/* SCREEN SYSTEM */
+.screen{display:none;animation:fadeUp .5s ease}
+.screen.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── INTRO ── */
+.intro-wrap{display:flex;flex-direction:column;align-items:center;padding:48px 28px 40px;text-align:center}
+
+.seal{width:90px;height:90px;border-radius:50%;border:1.5px solid var(--border-bright);display:flex;align-items:center;justify-content:center;margin-bottom:24px;position:relative;animation:rotateSeal 20s linear infinite}
+.seal::before{content:'';position:absolute;inset:-6px;border-radius:50%;border:1px solid rgba(160,120,255,0.08)}
+.seal::after{content:'';position:absolute;inset:-12px;border-radius:50%;border:1px dashed rgba(160,120,255,0.05)}
+@keyframes rotateSeal{from{box-shadow:0 0 20px rgba(136,96,208,0.3)}to{box-shadow:0 0 30px rgba(136,96,208,0.5)}}
+.seal-inner{font-size:38px;filter:drop-shadow(0 0 10px rgba(180,140,255,0.6))}
+
+.eyebrow{font-family:'Cinzel',serif;font-size:9px;letter-spacing:.3em;color:var(--purple);text-transform:uppercase;margin-bottom:10px}
+.intro-title{font-family:'Cinzel Decorative',serif;font-size:22px;font-weight:700;line-height:1.3;margin-bottom:6px;
+  background:linear-gradient(135deg,var(--gold-bright),var(--purple-bright),var(--gold));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.intro-subtitle{font-family:'Crimson Text',serif;font-size:15px;color:var(--text-dim);line-height:1.7;margin-bottom:8px;font-style:italic}
+.intro-warning{font-family:'Cinzel',serif;font-size:8px;letter-spacing:.15em;color:var(--text-faint);text-transform:uppercase;margin-bottom:32px}
+
+.rune-row{display:flex;gap:10px;margin-bottom:32px;flex-wrap:wrap;justify-content:center}
+.rune{width:52px;height:62px;border:1px solid var(--border);border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:rgba(255,255,255,0.02);transition:all .3s}
+.rune:hover{border-color:var(--border-bright);background:rgba(136,96,208,0.08);transform:translateY(-2px)}
+.rune-sym{font-size:22px;filter:drop-shadow(0 0 6px rgba(180,140,255,0.4))}
+.rune-name{font-family:'Cinzel',serif;font-size:8px;color:var(--text-faint);letter-spacing:.05em}
+
+.begin-btn{
+  width:100%;max-width:300px;
+  background:transparent;
+  border:1px solid var(--border-bright);
+  color:var(--purple-bright);
+  padding:16px 24px;
+  font-family:'Cinzel',serif;font-size:12px;letter-spacing:.25em;text-transform:uppercase;
+  cursor:pointer;border-radius:2px;position:relative;overflow:hidden;
+  transition:all .3s;
+}
+.begin-btn::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(136,96,208,0.0),rgba(136,96,208,0.15));opacity:0;transition:opacity .3s}
+.begin-btn:hover::before{opacity:1}
+.begin-btn:hover{border-color:var(--purple-bright);box-shadow:0 0 20px rgba(136,96,208,0.3);color:#fff}
+.begin-btn:active{transform:scale(.98)}
+
+.author-tag{margin-top:20px;font-family:'Cinzel',serif;font-size:8px;letter-spacing:.2em;color:var(--text-faint);text-transform:uppercase}
+
+/* ── QUIZ ── */
+.quiz-wrap{padding:32px 24px}
+
+.q-header{display:flex;align-items:center;gap:12px;margin-bottom:28px}
+.q-num-badge{font-family:'Cinzel',serif;font-size:9px;color:var(--purple);letter-spacing:.1em;white-space:nowrap}
+.q-track{flex:1;height:1px;background:rgba(160,120,255,0.12);position:relative;overflow:visible}
+.q-fill{height:100%;background:linear-gradient(90deg,var(--purple-dim),var(--purple));transition:width .6s ease;position:relative}
+.q-fill::after{content:'';position:absolute;right:-3px;top:-3px;width:6px;height:6px;background:var(--purple-bright);border-radius:50%;box-shadow:0 0 8px var(--purple)}
+
+.q-card{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:24px 22px;margin-bottom:20px;position:relative;overflow:hidden}
+.q-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--purple),transparent)}
+.q-category{font-family:'Cinzel',serif;font-size:8px;letter-spacing:.22em;color:var(--purple);text-transform:uppercase;margin-bottom:10px;opacity:.7}
+.q-text{font-family:'Noto Serif SC',serif;font-size:15px;color:var(--text);line-height:1.75;font-weight:400}
+
+.opts{display:flex;flex-direction:column;gap:9px}
+.opt{
+  background:rgba(255,255,255,0.02);
+  border:1px solid var(--border);
+  border-radius:4px;padding:13px 16px;
+  cursor:pointer;text-align:left;width:100%;
+  font-family:'Noto Serif SC',serif;font-size:13px;color:var(--text-dim);
+  line-height:1.6;transition:all .25s;position:relative;overflow:hidden;
+}
+.opt::before{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--purple);transform:scaleY(0);transition:transform .25s;transform-origin:center}
+.opt:hover{border-color:rgba(160,120,255,0.3);color:var(--text);background:rgba(136,96,208,0.06)}
+.opt:hover::before{transform:scaleY(1)}
+.opt.selected{border-color:var(--purple);color:var(--purple-bright);background:rgba(136,96,208,0.12)}
+.opt.selected::before{transform:scaleY(1)}
+.opt-label{font-family:'Cinzel',serif;font-size:9px;color:var(--text-faint);letter-spacing:.1em;display:block;margin-bottom:4px}
+
+/* ── LOADING ── */
+.loading-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:60vh;padding:40px}
+.loading-orb{width:80px;height:80px;border-radius:50%;border:1px solid var(--border-bright);display:flex;align-items:center;justify-content:center;margin-bottom:28px;animation:pulse-orb 2s ease-in-out infinite}
+@keyframes pulse-orb{0%,100%{box-shadow:0 0 20px rgba(136,96,208,0.3)}50%{box-shadow:0 0 40px rgba(136,96,208,0.6),0 0 60px rgba(136,96,208,0.2)}}
+.loading-rune{font-size:36px;animation:spin-slow 4s linear infinite}
+@keyframes spin-slow{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+.loading-lines{display:flex;flex-direction:column;gap:6px;align-items:center}
+.loading-line{font-family:'Cinzel',serif;font-size:9px;letter-spacing:.2em;color:var(--text-faint);text-transform:uppercase;animation:fade-cycle 2s ease-in-out infinite}
+.loading-line:nth-child(2){animation-delay:.4s}
+.loading-line:nth-child(3){animation-delay:.8s}
+@keyframes fade-cycle{0%,100%{opacity:.3}50%{opacity:1}}
+
+/* ── RESULT ── */
+.result-wrap{padding:0 0 40px}
+
+.result-hero{text-align:center;padding:48px 28px 36px;position:relative;overflow:hidden}
+.result-hero::before{content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse at 50% 0%,rgba(136,96,208,0.15) 0%,transparent 70%)}
+
+.result-glyph-wrap{position:relative;display:inline-block;margin-bottom:20px}
+.result-glyph{font-size:72px;display:block;animation:float-glyph 4s ease-in-out infinite;filter:drop-shadow(0 0 20px rgba(180,140,255,0.5))}
+@keyframes float-glyph{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.result-glyph-ring{position:absolute;inset:-16px;border-radius:50%;border:1px solid rgba(160,120,255,0.2);animation:pulse-ring 3s ease-in-out infinite}
+.result-glyph-ring2{position:absolute;inset:-28px;border-radius:50%;border:1px dashed rgba(160,120,255,0.1);animation:pulse-ring 3s ease-in-out infinite .5s}
+@keyframes pulse-ring{0%,100%{opacity:.4}50%{opacity:1}}
+
+.result-eyebrow{font-family:'Cinzel',serif;font-size:9px;letter-spacing:.3em;color:var(--purple);text-transform:uppercase;margin-bottom:8px}
+.result-name{font-family:'Cinzel Decorative',serif;font-size:34px;font-weight:700;
+  background:linear-gradient(135deg,var(--gold-bright),var(--purple-bright));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  margin-bottom:4px;line-height:1.2}
+.result-title{font-family:'Crimson Text',serif;font-size:14px;color:var(--text-faint);font-style:italic;letter-spacing:.1em;margin-bottom:24px}
+
+/* SIMILARITY BARS */
+.sim-section{padding:24px 24px 0;margin-bottom:4px}
+.sim-title{font-family:'Cinzel',serif;font-size:8px;letter-spacing:.25em;color:var(--text-faint);text-transform:uppercase;text-align:center;margin-bottom:16px}
+.sim-bars{display:flex;flex-direction:column;gap:8px}
+.sim-row{display:flex;align-items:center;gap:10px}
+.sim-label{font-family:'Cinzel',serif;font-size:9px;color:var(--text-dim);width:48px;flex-shrink:0;text-align:right;letter-spacing:.04em}
+.sim-track{flex:1;height:4px;background:rgba(255,255,255,0.04);border-radius:2px;overflow:hidden}
+.sim-fill{height:100%;border-radius:2px;transition:width 1.2s ease;width:0%}
+.sim-pct{font-family:'Cinzel',serif;font-size:9px;color:var(--text-faint);width:32px;text-align:right}
+.sim-main{background:linear-gradient(90deg,var(--purple-dim),var(--purple-bright))}
+.sim-other{background:linear-gradient(90deg,rgba(120,80,200,0.3),rgba(160,120,255,0.5))}
+
+/* DIVIDER */
+.rune-divider{display:flex;align-items:center;gap:10px;padding:0 24px;margin:20px 0}
+.rd-line{flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--border),transparent)}
+.rd-sym{font-size:12px;color:var(--text-faint)}
+
+/* SCROLL BLOCK */
+.scroll-block{margin:0 24px;background:rgba(255,255,255,0.02);border:1px solid var(--border);border-radius:4px;padding:20px;position:relative;overflow:hidden}
+.scroll-block::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold-dim),transparent)}
+.scroll-text{font-family:'Crimson Text','Noto Serif SC',serif;font-size:15px;color:var(--text-dim);line-height:1.9;font-style:italic}
+.scroll-text b{font-weight:600;color:var(--text);font-style:normal}
+
+/* TRAIT PILLS */
+.traits-wrap{padding:0 24px;margin-top:16px}
+.traits-label{font-family:'Cinzel',serif;font-size:8px;letter-spacing:.22em;color:var(--text-faint);text-transform:uppercase;margin-bottom:10px}
+.traits-row{display:flex;flex-wrap:wrap;gap:7px}
+.trait{font-family:'Cinzel',serif;font-size:9px;letter-spacing:.08em;padding:5px 12px;border-radius:2px;border:1px solid;text-transform:uppercase}
+.trait-p{background:rgba(136,96,208,0.1);color:var(--purple-bright);border-color:rgba(136,96,208,0.3)}
+.trait-g{background:rgba(201,168,76,0.1);color:var(--gold);border-color:rgba(201,168,76,0.3)}
+.trait-r{background:rgba(139,26,42,0.15);color:var(--crimson-bright);border-color:rgba(139,26,42,0.3)}
+.trait-s{background:rgba(255,255,255,0.04);color:var(--text-dim);border-color:var(--border)}
+
+/* VERDICT CARDS */
+.verdict-section{padding:0 24px;margin-top:20px;display:flex;flex-direction:column;gap:12px}
+.verdict-card{background:rgba(255,255,255,0.02);border:1px solid var(--border);border-radius:4px;padding:16px 18px;position:relative;overflow:hidden}
+.verdict-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:2px}
+.vc-strength::before{background:linear-gradient(180deg,transparent,var(--gold),transparent)}
+.vc-weakness::before{background:linear-gradient(180deg,transparent,var(--crimson-bright),transparent)}
+.vc-game::before{background:linear-gradient(180deg,transparent,var(--purple),transparent)}
+.verdict-label{font-family:'Cinzel',serif;font-size:8px;letter-spacing:.2em;color:var(--text-faint);text-transform:uppercase;margin-bottom:6px}
+.verdict-text{font-family:'Noto Serif SC',serif;font-size:13px;color:var(--text-dim);line-height:1.8}
+.verdict-text b{color:var(--text);font-weight:500}
+
+/* RESULT BTNS */
+.result-btns{padding:24px 24px 0;display:flex;flex-direction:column;gap:10px}
+.btn-restart{background:transparent;border:1px solid var(--border-bright);color:var(--purple-bright);padding:14px;font-family:'Cinzel',serif;font-size:10px;letter-spacing:.22em;text-transform:uppercase;cursor:pointer;border-radius:2px;transition:all .3s;width:100%}
+.btn-restart:hover{border-color:var(--purple-bright);box-shadow:0 0 15px rgba(136,96,208,0.25);color:#fff}
+.btn-share{background:rgba(201,168,76,0.08);border:1px solid rgba(201,168,76,0.25);color:var(--gold);padding:13px;font-family:'Cinzel',serif;font-size:10px;letter-spacing:.2em;text-transform:uppercase;cursor:pointer;border-radius:2px;transition:all .3s;width:100%}
+.btn-share:hover{border-color:var(--gold);color:var(--gold-bright)}
+
+.result-author{text-align:center;margin-top:24px;font-family:'Cinzel',serif;font-size:7px;letter-spacing:.25em;color:var(--text-faint);text-transform:uppercase}
+.result-author span{color:var(--purple-dim)}
+
+@media(max-width:380px){
+  .intro-title{font-size:18px}
+  .result-name{font-size:28px}
+  .rune{width:44px;height:54px}.rune-sym{font-size:18px}
+}
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+<div class="mist"></div>
+
+<div class="wrap">
+
+<!-- ── INTRO ── -->
+<div class="screen active" id="s-intro">
+  <div class="intro-wrap">
+    <div class="seal"><span class="seal-inner">⚜</span></div>
+    <p class="eyebrow">命运档案室</p>
+    <h1 class="intro-title">请领取你的<br>游戏角色</h1>
+    <p class="intro-subtitle">十二道关于权力、欲望与抉择的情境<br>将召唤出你内心深处真实的样貌</p>
+    <p class="intro-warning">⚠ 内含心理窥探 · 请如实作答</p>
+
+    <div class="rune-row">
+      <div class="rune"><span class="rune-sym">♔</span><span class="rune-name">国王</span></div>
+      <div class="rune"><span class="rune-sym">♛</span><span class="rune-name">王后</span></div>
+      <div class="rune"><span class="rune-sym">♞</span><span class="rune-name">骑士</span></div>
+      <div class="rune"><span class="rune-sym">♝</span><span class="rune-name">主教</span></div>
+      <div class="rune"><span class="rune-sym">♜</span><span class="rune-name">城主</span></div>
+      <div class="rune"><span class="rune-sym">⚔</span><span class="rune-name">刺客</span></div>
+      <div class="rune"><span class="rune-sym">⚗</span><span class="rune-name">炼金师</span></div>
+      <div class="rune"><span class="rune-sym">🃏</span><span class="rune-name">弄臣</span></div>
+    </div>
+
+    <button class="begin-btn" onclick="startQuiz()">✦ 开启命运测验 ✦</button>
+    <p class="author-tag">by xiaoxiaogemoreluv</p>
+  </div>
+</div>
+
+<!-- ── QUIZ ── -->
+<div class="screen" id="s-quiz">
+  <div class="quiz-wrap">
+    <div class="q-header">
+      <span class="q-num-badge" id="q-counter">I / XII</span>
+      <div class="q-track"><div class="q-fill" id="q-fill" style="width:0%"></div></div>
+    </div>
+    <div class="q-card">
+      <p class="q-category" id="q-cat"></p>
+      <p class="q-text" id="q-text"></p>
+    </div>
+    <div class="opts" id="q-opts"></div>
+  </div>
+</div>
+
+<!-- ── LOADING ── -->
+<div class="screen" id="s-loading">
+  <div class="loading-wrap">
+    <div class="loading-orb"><span class="loading-rune">☽</span></div>
+    <div class="loading-lines">
+      <span class="loading-line">解析你的选择轨迹</span>
+      <span class="loading-line">比对八种命运原型</span>
+      <span class="loading-line">召唤你的角色</span>
+    </div>
+  </div>
+</div>
+
+<!-- ── RESULT ── -->
+<div class="screen" id="s-result">
+  <div class="result-wrap">
+    <div class="result-hero">
+      <div class="result-glyph-wrap">
+        <span class="result-glyph" id="r-glyph"></span>
+        <div class="result-glyph-ring"></div>
+        <div class="result-glyph-ring2"></div>
+      </div>
+      <p class="result-eyebrow">你的游戏角色</p>
+      <h2 class="result-name" id="r-name"></h2>
+      <p class="result-title" id="r-title"></p>
+    </div>
+
+    <div class="sim-section">
+      <p class="sim-title">⸻ 角色相似度 ⸻</p>
+      <div class="sim-bars" id="r-sim"></div>
+    </div>
+
+    <div class="rune-divider"><div class="rd-line"></div><span class="rd-sym">✦</span><div class="rd-line"></div></div>
+
+    <div class="scroll-block">
+      <p class="scroll-text" id="r-desc"></p>
+    </div>
+
+    <div class="traits-wrap" style="margin-top:20px">
+      <p class="traits-label">核心特质</p>
+      <div class="traits-row" id="r-traits"></div>
+    </div>
+
+    <div class="rune-divider"><div class="rd-line"></div><span class="rd-sym">✦</span><div class="rd-line"></div></div>
+
+    <div class="verdict-section">
+      <div class="verdict-card vc-strength">
+        <p class="verdict-label">⚔ 你的权力来源</p>
+        <p class="verdict-text" id="r-power"></p>
+      </div>
+      <div class="verdict-card vc-weakness">
+        <p class="verdict-label">☽ 你的致命弱点</p>
+        <p class="verdict-text" id="r-weakness"></p>
+      </div>
+      <div class="verdict-card vc-game">
+        <p class="verdict-label">♟ 在游戏桌上</p>
+        <p class="verdict-text" id="r-game"></p>
+      </div>
+    </div>
+
+    <div class="result-btns">
+      <button class="btn-restart" onclick="restart()">↩ 重新领取角色</button>
+      <button class="btn-share" onclick="doShare()">✦ 分享我的结果</button>
+    </div>
+    <p class="result-author">命运档案室 <span>·</span> by xiaoxiaogemoreluv</p>
+  </div>
+</div>
+
+</div>
+
+<script>
+// ── STARS ──
+(function(){
+  const c=document.getElementById('stars');
+  for(let i=0;i<120;i++){
+    const s=document.createElement('div');
+    s.className='star';
+    const size=Math.random()*2+.5;
+    s.style.cssText=`
+      width:${size}px;height:${size}px;
+      left:${Math.random()*100}%;top:${Math.random()*100}%;
+      --d:${2+Math.random()*4}s;
+      --delay:${Math.random()*4}s;
+      --min-op:${.05+Math.random()*.1};
+      --max-op:${.4+Math.random()*.6};
+    `;
+    c.appendChild(s);
+  }
+})();
+
+// ── DATA ──
+const ROMAN=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
+
+const QS=[
+  {cat:'权力 · 欲望',
+   text:'你终于获得了梦寐以求的权力。第一件事你会做什么？',
+   opts:[
+     {t:'清洗掉所有曾经反对过我的人',scores:{K:3,A:2}},
+     {t:'建立一套让所有人都效忠于我的制度',scores:{K:2,B:2,C:1}},
+     {t:'悄悄把真正的权力握在自己手里，让别人以为他们在掌权',scores:{Q:3,A:1}},
+     {t:'开始为下一个更大的目标积累资源',scores:{C:3,L:1}},
+   ]},
+  {cat:'道德 · 底线',
+   text:'一个你尊敬的人站在你和目标之间。你会？',
+   opts:[
+     {t:'绕过他，不动声色',scores:{A:3,Q:1}},
+     {t:'当面告诉他让开，我不喜欢背后捅刀',scores:{N:3,K:1}},
+     {t:'说服他，让他自愿退开',scores:{B:3,Q:1}},
+     {t:'暂停目标，等待更好的时机',scores:{C:2,L:2}},
+   ]},
+  {cat:'联盟 · 背叛',
+   text:'盟友在关键时刻选择了背叛你。你的第一反应？',
+   opts:[
+     {t:'早料到了，我从来不完全信任任何人',scores:{Q:2,A:2}},
+     {t:'我愤怒，但我会给他一次解释的机会',scores:{N:2,K:1,B:1}},
+     {t:'记在心里，等他最脆弱的时候，让他付出代价',scores:{A:3,K:1}},
+     {t:'分析为什么会走到这一步，下次防止复发',scores:{L:3,C:1}},
+   ]},
+  {cat:'信息 · 谎言',
+   text:'你发现了一个改变全局的秘密。你会？',
+   opts:[
+     {t:'立刻公开，让真相大白于天下',scores:{N:3,B:1}},
+     {t:'只告诉最需要知道的人，换取对方的忠诚',scores:{Q:3,A:1}},
+     {t:'秘而不宣，等到最有价值的时刻再用',scores:{A:3,C:1}},
+     {t:'用这个秘密制造混乱，在混乱中获利',scores:{Jo:3,A:1}},
+   ]},
+  {cat:'身份 · 认知',
+   text:'有人准确地指出了你内心最深处的恐惧。你？',
+   opts:[
+     {t:'愤怒否认，这种人必须被压制',scores:{K:2,A:1}},
+     {t:'面不改色，微笑着说：有趣的观察',scores:{Q:3,Jo:1}},
+     {t:'承认，并感谢他的洞察力',scores:{N:2,B:2}},
+     {t:'把这个信息记下来，研究为什么他能看穿我',scores:{L:3,A:1}},
+   ]},
+  {cat:'规则 · 秩序',
+   text:'游戏规则对你明显不公平。你会？',
+   opts:[
+     {t:'公开要求修改规则，理直气壮',scores:{N:3,K:1}},
+     {t:'在规则框架内找到灰色地带为己所用',scores:{A:2,Q:2}},
+     {t:'改变规则之前先赢得话语权',scores:{B:3,K:1}},
+     {t:'把不公平变成动力，在劣势中逆转',scores:{C:2,N:2}},
+   ]},
+  {cat:'群体 · 孤独',
+   text:'所有人都投票反对你。你？',
+   opts:[
+     {t:'这说明他们全都错了，我必须让他们看到真相',scores:{K:3,B:1}},
+     {t:'表面妥协，暗中逐一瓦解反对联盟',scores:{Q:3,A:1}},
+     {t:'接受，但保留独立判断，等待翻盘',scores:{C:2,L:2}},
+     {t:'用一个出人意料的动作打破僵局',scores:{Jo:3,A:1}},
+   ]},
+  {cat:'恐惧 · 欲望',
+   text:'你最害怕什么？',
+   opts:[
+     {t:'失去控制权',scores:{K:3,C:1}},
+     {t:'被人彻底看穿',scores:{Q:3,A:1}},
+     {t:'背弃自己的原则',scores:{N:3,B:1}},
+     {t:'停止成长，陷入停滞',scores:{L:3,Jo:1}},
+   ]},
+  {cat:'智识 · 直觉',
+   text:'面对无法用逻辑解释的困境，你会？',
+   opts:[
+     {t:'相信直觉，立刻行动',scores:{N:2,K:2}},
+     {t:'收集更多信息再下判断',scores:{L:3,Q:1}},
+     {t:'创造混乱，在混乱中等待机会浮现',scores:{Jo:3,A:1}},
+     {t:'找到愿意和你分析局面的人',scores:{B:2,C:2}},
+   ]},
+  {cat:'胜利 · 代价',
+   text:'赢得这场游戏需要你放弃一样东西。你选择放弃？',
+   opts:[
+     {t:'某个人对我的信任',scores:{A:3,Q:1}},
+     {t:'我对自己的某项原则',scores:{K:2,C:2}},
+     {t:'我的部分秘密',scores:{B:2,N:2}},
+     {t:'这局游戏，为了更大的布局',scores:{L:3,C:1}},
+   ]},
+  {cat:'遗产 · 终局',
+   text:'游戏结束后，你希望被人记住的是？',
+   opts:[
+     {t:'一个从不妥协的人',scores:{K:2,N:2}},
+     {t:'一个没人真正看穿过的人',scores:{Q:3,A:1}},
+     {t:'一个改变了游戏本身的人',scores:{L:3,B:1}},
+     {t:'一个让所有人都觉得欠他人情的人',scores:{Jo:3,Q:1}},
+   ]},
+  {cat:'本能 · 真相',
+   text:'有人给你看一面镜子，镜中的你正在做一件让你不舒服的事。你？',
+   opts:[
+     {t:'打碎镜子',scores:{K:3,A:1}},
+     {t:'仔细研究镜中的自己',scores:{L:3,Q:1}},
+     {t:'笑着问：这有什么问题吗',scores:{Jo:3,A:1}},
+     {t:'把镜子收起来，等合适的时候再看',scores:{C:3,B:1}},
+   ]},
+];
+
+const ROLES={
+  K:{name:'国王',glyph:'♔',title:'Born to Rule · 生而掌权',
+    desc:'镜中折射出的，是<b>一种对秩序几近偏执的渴望</b>。你不只是想赢——你想让规则本身服从你的意志。混乱对你而言不是威胁，而是机会；因为混乱之后，必然有人站出来重建秩序——而那个人，从来都应该是你。',
+    traits:[{t:'统治本能',c:'trait-p'},{t:'不容置疑',c:'trait-r'},{t:'秩序制造者',c:'trait-g'},{t:'决断如刀',c:'trait-s'}],
+    power:'你的权力来自<b>绝对的确定性</b>。在所有人都在犹豫时，你已经做出了决定——而那种笃定本身，就会让人跟随你。',
+    weakness:'你最深的恐惧是<b>承认自己错了</b>。这让你有时会把一个错误的决定一直执行到底，只是为了证明自己当初没有错。',
+    game:'游戏桌上你是<b>第一个被建立联盟、也是第一个被针对</b>的人。赢的关键只有一条：在成为众矢之的之前，先让他们离不开你。'},
+  Q:{name:'王后',glyph:'♛',title:'The Web Weaver · 织网者',
+    desc:'你早已明白一件事：<b>真正的权力从来不在台面上</b>。你让别人以为他们在掌局，而你只是在旁边微笑——但每一根线，都握在你手里。你不是不能直接出手，你只是觉得没有必要。',
+    traits:[{t:'信息猎手',c:'trait-p'},{t:'不动声色',c:'trait-s'},{t:'关系编织',c:'trait-g'},{t:'策略性真诚',c:'trait-r'}],
+    power:'你的权力来自<b>比任何人都更了解他人</b>。你知道每个人想要什么、害怕什么——而这些知识，在关键时刻可以变成任何武器。',
+    weakness:'你有时会<b>因为知道得太多而孤独</b>。没有人能真正靠近你——因为你永远比他们先一步看穿他们的动机。',
+    game:'你在游戏桌上几乎<b>不可能被彻底算计</b>，因为你总有备用方案。但要小心：有时候你会输给一个逻辑上无懈可击、但你情感上没有预料到的人。'},
+  N:{name:'骑士',glyph:'♞',title:'The Last Code · 最后的准则',
+    desc:'你活在一个<b>几乎无人相信的东西里：原则</b>。不是表演出来的原则，而是真正驱动你每一个决定的内核。在一个所有人都在博弈的游戏里，你是那个真的会按自己说的去做的人——这让人信任你，也让人想利用你。',
+    traits:[{t:'不可收买',c:'trait-g'},{t:'直接如刀',c:'trait-r'},{t:'荣誉感',c:'trait-p'},{t:'令行禁止',c:'trait-s'}],
+    power:'你的权力来自<b>无法被质疑的可信度</b>。在所有人都在怀疑彼此的游戏里，有人真的信任你——而那种信任，是比情报更稀缺的资源。',
+    weakness:'你的弱点是<b>你太容易被一个比你更灵活的对手利用</b>。他们不会正面击败你，他们会把你的原则变成囚笼。',
+    game:'<b>你最适合早期，最危险于中期</b>。当游戏进入没有原则可以依靠的阶段，你需要学会：坚守内核，但放弃对规则的执念。'},
+  B:{name:'主教',glyph:'♝',title:'The Narrator · 叙事的神',
+    desc:'你掌握了<b>最古老的权力形式</b>：定义真相。不是说谎——而是决定人们相信什么才算是真相。你用语言、框架和叙事塑造他人的认知，当他们按你设计的方向行动时，他们甚至不知道自己被引导过。',
+    traits:[{t:'叙事控制',c:'trait-p'},{t:'信念塑造',c:'trait-g'},{t:'长线思维',c:'trait-r'},{t:'影响无形',c:'trait-s'}],
+    power:'你的权力来自<b>控制"这件事的定性"</b>。谁定义了问题，谁就定义了答案——而你总是那个先开口的人。',
+    weakness:'你有时会<b>开始相信自己编织的叙事</b>。当现实和你的框架冲突，你的第一反应是修正现实，而不是更新框架。',
+    game:'游戏桌上你是<b>舆论场的核心</b>。没人能在不理解你的情况下击败你——但他们只需要在投票时举起手，而不需要理解你。'},
+  C:{name:'城主',glyph:'♜',title:'The Fortress · 最后的堡垒',
+    desc:'你信奉一条其他人往往忽视的真理：<b>不败，才是最终的胜利</b>。你不追求耀眼的出手，你修建护城河。别人在争夺今天，你已经在布置三年后的防线——而当所有人精疲力竭时，你还在。',
+    traits:[{t:'资源守护',c:'trait-g'},{t:'极度耐心',c:'trait-s'},{t:'防御天才',c:'trait-p'},{t:'结构思维',c:'trait-r'}],
+    power:'你的权力来自<b>没有人能彻底击垮你</b>。你总有退路，总有储备，总有下一个方案——这种笃定会让对手在进攻前先动摇。',
+    weakness:'你有时会<b>把"保存资源"变成逃避风险的借口</b>。真正的机会只出现在没有把握的时刻，而你最不擅长的，正是在那个时刻押注。',
+    game:'<b>不要在早期暴露你的储备深度</b>。你的真正优势从中局开始显现——当别人开始内耗，你还是满血状态。'},
+  A:{name:'刺客',glyph:'⚔',title:'The Shadow · 黑暗中的力量',
+    desc:'你的力量来自<b>不存在于他人的认知里</b>。你知道的比你显示的多，你计划的比你说的深，你关注的比你承认的广。在别人已经开始庆祝的时候，你的棋才刚落完。',
+    traits:[{t:'信息不对称',c:'trait-r'},{t:'精准时机',c:'trait-p'},{t:'零情绪化',c:'trait-s'},{t:'无形存在',c:'trait-g'}],
+    power:'你的权力来自<b>没有人知道你真正的底牌</b>。这种不确定性比任何威胁都更有效——它让人无法放松，无法建立针对你的策略。',
+    weakness:'长期匿于暗处会让你<b>失去被真正信任的机会</b>。当你需要盟友时，没有人确定你到底站在哪边。',
+    game:'<b>你最致命的弱点是被人提前研究透彻</b>。一旦你的行动模式被识别，你的全部优势会在一瞬间消失——永远保持不可预测。'},
+  L:{name:'炼金师',glyph:'⚗',title:'The Seeker · 规律的发现者',
+    desc:'对你来说，<b>游戏本身就是值得研究的系统</b>。你不是不想赢，你只是比赢更迷恋理解"为什么会赢"。这种超然让你常常看见别人看不见的第三条路——但也让你有时忘记：游戏是有终点的。',
+    traits:[{t:'系统思维',c:'trait-p'},{t:'无限好奇',c:'trait-g'},{t:'模式识别',c:'trait-r'},{t:'创造性逆袭',c:'trait-s'}],
+    power:'你的权力来自<b>在别人都在争论A和B时，你已经在执行C方案</b>。那个被所有人忽视的角落，往往正是你的主场。',
+    weakness:'你有时沉迷于分析，以至于<b>错过了行动的窗口</b>。完美的方案在错误的时间执行，等于没有方案。',
+    game:'<b>越复杂的规则你越如鱼得水</b>。但记住：你最终的对手不是系统，是人——而人有时候不按逻辑出牌。'},
+  Jo:{name:'弄臣',glyph:'🃏',title:'The Fool · 混沌的掌控者',
+    desc:'没人把你当威胁——这正是你最大的武器。<b>你用玩笑、混乱和不可预测性作为盔甲</b>，在别人戒备心最低的时候，悄悄把所有底牌都看了个遍。你知道：笑声是最好的催眠剂。',
+    traits:[{t:'被低估的天才',c:'trait-g'},{t:'混沌制造者',c:'trait-r'},{t:'极度观察',c:'trait-p'},{t:'情绪武器',c:'trait-s'}],
+    power:'你的权力来自<b>没有人防范你</b>。你可以自由穿梭于所有阵营之间，积累任何人都羡慕的信息——而且没有人知道你在收集。',
+    weakness:'别人会把你的玩笑当成软弱。<b>当你真正需要被认真对待时，没有人知道该不该相信你</b>——因为你让他们太习惯你的不认真了。',
+    game:'<b>你最怕被迫表态和选边站队</b>。你的一切优势建立在模糊性上——一旦被逼到墙角必须亮牌，你的护甲瞬间消失。'},
+};
+
+const AXES=[
+  {k:'K',name:'国王'},{k:'Q',name:'王后'},{k:'N',name:'骑士'},{k:'B',name:'主教'},
+  {k:'C',name:'城主'},{k:'A',name:'刺客'},{k:'L',name:'炼金师'},{k:'Jo',name:'弄臣'}
+];
+
+let scores={},cur=0;
+
+function resetScores(){scores={K:0,Q:0,N:0,B:0,C:0,A:0,L:0,Jo:0}}
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function startQuiz(){resetScores();cur=0;showScreen('s-quiz');renderQ()}
+
+function renderQ(){
+  const q=QS[cur];
+  document.getElementById('q-counter').textContent=ROMAN[cur]+' / XII';
+  document.getElementById('q-fill').style.width=(cur/QS.length*100)+'%';
+  document.getElementById('q-cat').textContent=q.cat;
+  document.getElementById('q-text').textContent=q.text;
+  const wrap=document.getElementById('q-opts');
+  wrap.innerHTML='';
+  const labels=['A','B','C','D'];
+  q.opts.forEach((o,i)=>{
+    const btn=document.createElement('button');
+    btn.className='opt';
+    btn.innerHTML=`<span class="opt-label">${labels[i]}</span>${o.t}`;
+    btn.onclick=()=>pick(o.scores,btn);
+    wrap.appendChild(btn);
+  });
+}
+
+function pick(sc,btn){
+  document.querySelectorAll('.opt').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+  setTimeout(()=>{
+    Object.entries(sc).forEach(([k,v])=>{scores[k]=(scores[k]||0)+v});
+    cur++;
+    if(cur>=QS.length){showScreen('s-loading');setTimeout(showResult,2000)}
+    else renderQ();
+  },320);
+}
+
+function showResult(){
+  const sorted=AXES.map(a=>({...a,v:scores[a.k]||0})).sort((a,b)=>b.v-a.v);
+  const top=sorted[0];
+  const r=ROLES[top.k];
+  const maxV=top.v||1;
+
+  document.getElementById('r-glyph').textContent=r.glyph;
+  document.getElementById('r-name').textContent=r.name;
+  document.getElementById('r-title').textContent=r.title;
+  document.getElementById('r-desc').innerHTML=r.desc;
+  document.getElementById('r-power').innerHTML=r.power;
+  document.getElementById('r-weakness').innerHTML=r.weakness;
+  document.getElementById('r-game').innerHTML=r.game;
+
+  // traits
+  const tr=document.getElementById('r-traits');
+  tr.innerHTML=r.traits.map(t=>`<span class="trait ${t.c}">${t.t}</span>`).join('');
+
+  // similarity bars
+  const sb=document.getElementById('r-sim');
+  const totalV=sorted.reduce((s,a)=>s+a.v,0)||1;
+  sb.innerHTML=sorted.map((a,i)=>{
+    const pct=Math.round(a.v/totalV*100);
+    const cls=i===0?'sim-main':'sim-other';
+    return `<div class="sim-row">
+      <span class="sim-label">${a.name}</span>
+      <div class="sim-track"><div class="sim-fill ${cls}" data-pct="${pct}"></div></div>
+      <span class="sim-pct">${pct}%</span>
+    </div>`;
+  }).join('');
+
+  showScreen('s-result');
+  setTimeout(()=>{
+    document.querySelectorAll('.sim-fill').forEach(el=>{
+      el.style.width=el.dataset.pct+'%';
+    });
+  },150);
+}
+
+function restart(){showScreen('s-intro')}
+
+function doShare(){
+  const name=document.getElementById('r-name').textContent;
+  const msg=`我在「命运档案室」测出的游戏角色是【${name}】！快来领取你的角色 ✦ by xiaoxiaogemoreluv`;
+  if(navigator.share){navigator.share({title:'命运档案室',text:msg})}
+  else if(navigator.clipboard){navigator.clipboard.writeText(msg).then(()=>alert('已复制到剪贴板！'))}
+}
+</script>
+</body>
+</html>
